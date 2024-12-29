@@ -1,4 +1,4 @@
-This documents all the fields in a TacRP weapon's Lua file, what their purpose is, and what values should be used.
+This documents all the fields in a TacRP weapon's Lua file, what their purpose is, and what values should be used. The contents are specifically based on `tacrp_ak47.lua`. When making a new gun, you should copy the Lua file from the most similar existing gun and change its values.
 
 While no high-level programming knowledge should be required, for expediency’s sake, this document assumes some foreknowledge of how Lua is formatted and terms related to the Source Engine. If you don’t recognize a term or don’t understand why Lua elements are written the way they are, you can reference the Valve Developer Community website or the Garry’s Mod Wiki.
 
@@ -131,21 +131,405 @@ SWEP.SlotAlt = 3
 *below is work in progress*
 
 # Balance Modes
+```lua
+SWEP.BalanceStats = {
+    [TacRP.BALANCE_SBOX] = {
+        Damage_Max = 25,
+        Damage_Min = 15,
+
+        RecoilSpreadPenalty = 0.0015,
+        RecoilKick = 2,
+    },
+    [TacRP.BALANCE_TTT] = {
+        Damage_Max = 16,
+        Damage_Min = 12,
+        Range_Min = 400,
+        Range_Max = 1800,
+        RPM = 600,
+
+        RecoilSpreadPenalty = 0.0025,
+
+        BodyDamageMultipliers = {
+            [HITGROUP_HEAD] = 2.5,
+            [HITGROUP_CHEST] = 1.25,
+            [HITGROUP_STOMACH] = 1,
+            [HITGROUP_LEFTARM] = 0.9,
+            [HITGROUP_RIGHTARM] = 0.9,
+            [HITGROUP_LEFTLEG] = 0.75,
+            [HITGROUP_RIGHTLEG] = 0.75,
+            [HITGROUP_GEAR] = 0.9
+        },
+    }
+}
+
+SWEP.TTTReplace = TacRP.TTTReplacePreset.AssaultRifle
+```
+
+Weapons' stats in the Lua file correlate to their Tiered stats. When a different balance mode is enabled (Untiered or TTT), stats from this table will override the ones in the Lua file. You should use the same fields in here.
+
+> Tangent on balance considerations:
+>
+> TacRP's tier system is intended to help the weapon base function in different gameplay environments. Tiered is made for gamemodes with an economy system (e.g. DarkRP), TTT is for TTT, and Untiered is for most other modes.
+>
+> In Tiered balance, lower tier weapons tend to have slightly worse performance than higher tier weapons. This increases the overall time-to-kill, which is preferable in roleplay gamemodes.
+>
+> Only some Value tier weapons have innate jam chance, generally reserved to junk/antique guns. If a gun has a jam chance, it is typically reduced significantly (but not removed) in other balance modes. Also remember to add bolt_jammable to the bolt attachment categories.
+>
+> Untiered weapons have around the lethality of Operator grade weapons. Generally, Operator grade weapons are not modified in Untiered balance, lower tier weapons gets buffed, and higher tier weapons get nerfed.
+>
+> TTT balance reduces all weapons' damage significantly to match vanilla TTT weapons in terms of lethality. This usually means also reducing the firerate of the weapons.
+>
+> An additional quirk of Untiered/TTT balance is that Marksman Rifles and Sniper Rifles have reverse damage ramping (close range does less damage).
+
+`TTTReplace` determines what TTT weapon spawns the weapon will replace. This is a table with the key being the TTT weapon class and value being relative weight. In most cases, you can just pick a value from this preset table:
+```lua
+TacRP.TTTReplacePreset = {
+    ["Pistol"] = {["weapon_zm_pistol"] = 1},
+    ["Magnum"] = {["weapon_zm_revolver"] = 1},
+    ["MachinePistol"] = {["weapon_ttt_glock"] = 1},
+    ["SMG"] = {["weapon_ttt_m16"] = 1, ["weapon_zm_mac10"] = 0.5},
+    ["AssaultRifle"] = {["weapon_ttt_m16"] = 0.5, ["weapon_zm_mac10"] = 1},
+    ["BattleRifle"] = {["weapon_ttt_m16"] = 1, ["weapon_zm_mac10"] = 1},
+    ["MarksmanRifle"] = {["weapon_zm_mac10"] = 0.5, ["weapon_zm_rifle"] = 1},
+    ["Shotgun"] = {["weapon_zm_shotgun"] = 1},
+    ["AutoShotgun"] = {["weapon_zm_shotgun"] = 0.5},
+    ["MachineGun"] = {["weapon_zm_sledge"] = 1},
+    ["SniperRifle"] = {["weapon_zm_rifle"] = 1},
+}
+```
 
 # Ballistics
+```lua
+SWEP.Damage_Max = 20 // The weapon’s maximum base damage.
+SWEP.Damage_Min = 12 // The weapon’s minimum base damage.
+SWEP.Range_Min = 1000 // The maximum distance up to which the weapon maintains its maximum damage. Past this distance damage will begin to fall off.
+SWEP.Range_Max = 3000 // The distance at which the weapon will drop to its minimum damage.
+SWEP.Penetration = 7 // How far this weapon’s bullets can penetrate into metal. Defined in Hammer Units (1hu equates to roughly 1 inch).
+SWEP.ArmorPenetration = 0.725 // The amount of armor protection that this weapon ignores, in percentage. A value of 0 means armor will not be penetrated and block the full 33% of incoming damage. A value of 1 (100%) means armor will be ignored and block none of the incoming damage.
+
+SWEP.BodyDamageMultipliers = {
+    [HITGROUP_HEAD] = 5,
+    [HITGROUP_CHEST] = 1,
+    [HITGROUP_STOMACH] = 1.25,
+    [HITGROUP_LEFTARM] = 1,
+    [HITGROUP_RIGHTARM] = 1,
+    [HITGROUP_LEFTLEG] = 0.85,
+    [HITGROUP_RIGHTLEG] = 0.85,
+    [HITGROUP_GEAR] = 0.9
+} // The amount by which damage will be multiplied to a specific body part. For example: a value of 2 on the head means headshots deal double damage. These hitgroups are the default HL2 hitgroups and should be pretty self-explanatory (i have no freaking clue what the “gear” hitgroup is though).
+
+SWEP.MuzzleVelocity = 25000 // This value affects the speed of physical bullets as well as the distance at which they stop being hitscan. The higher the value the faster they travel and the further the hitscan trace will go.
+```
 
 # Miscellaneous Shooting
+```lua
+SWEP.Firemodes = {
+    2,
+    1
+} // The weapon’s firemodes. If a weapon only has a single firemode this should be written as “SWEP.Firemode” (singular).
+Valid firemodes are:
+1 // Semi-automatic
+2 // Full-auto
+-X // Burst-fire. Can be any negative number other than -1 to fire a burst of that amount. (i.e. “-2” would be a 2-round burst, “-3” would be a 3-round burst, etc.)
+
+Weapons like pump-action shotguns and bolt-action rifles are, internally, just semi-auto weapons with slow rates of fire. “SWEP.FiremodeName” can be used to distinguish these weapons’ firemodes from true semi-autos, though the name is entirely cosmetic.
+
+If a weapon is burst-fire, you can use “SWEP.RunawayBurst” and “SWEP.PostBurstDelay” to fine-tune the behavior. 
+“RunawayBurst,” if true, means the weapon will fire its full burst uninterrupted without the need to hold the trigger down. If false, the burst can be interrupted by releasing the trigger during the burst.
+“PostBurstDelay” defines the amount of time, in seconds, after a burst before the weapon can be fired again. Will only apply to the burst-fire mode and doesn’t affect things like semi-auto.
+
+SWEP.RPM = 600 // The weapon’s rate of fire, in rounds per minute.
+
+// To preface this section, we need to explain what exactly “bloom” is.
+
+In TacRP, and a grand majority of other GMod weapon bases and FPS games, weapons accumulate “bloom” over the course of a burst. In this case, we use “burst” to refer to the time spent holding down the trigger on an automatic weapon or the series of shots a player takes before resting, and should not be confused for the burst-fire fire mode.
+
+“Bloom” refers to the accumulation of spread/accuracy/recoil penalties over the course of a burst, with higher amounts of bloom granting harsher penalties per shot. More bloom equals worse accuracy or recoil. Shoot for longer, bloom goes up more. Stop shooting, bloom goes down and your accuracy/recoil returns to normal.
+
+By default, bloom in TacRP affects a weapon’s spread, but if you’re using the alternate recoil mode, bloom will affect a weapon’s recoil instead.
+
+The recoil stats below are rather confusingly named as they actually affect bloom, which can affect either spread OR recoil depending on what settings you are using.
+
+Keep in mind that these stats affect shooting penalty accumulation and, unless otherwise noted, do not affect the actual recoil in all cases.
+
+SWEP.Spread = 0.003 // The base spread applied to the weapon, in degrees. This is the amount of spread a shot will have with no bloom, the player standing still and the weapon sighted.
+
+SWEP.ShootTimeMult = 0.5 // Affects the speed of the firing animation. Mainly used on pump-action/bolt-action weapons to ensure the firing animation visually matches the rate of fire.
+
+SWEP.RecoilResetInstant = false // If true, bloom will begin to reset instantly after releasing the trigger.
+SWEP.RecoilPerShot = 1 // How many units of bloom are added per shot.
+SWEP.RecoilMaximum = 11 // The maximum amount of bloom that can be accumulated.
+SWEP.RecoilResetTime = 0 // The amount of time, in seconds, after releasing the trigger before bloom begins to dissipate. 
+SWEP.RecoilDissipationRate = 44 // The rate at which bloom dissipates. Higher values will mean faster dissipation.
+SWEP.RecoilFirstShotMult = 1 // How much to multiply bloom by on the first shot of a burst.
+
+SWEP.RecoilVisualKick = 0.75 // How much does the screen shake on each shot.
+
+SWEP.RecoilKick = 4 // How much should we move the player’s point of aim upwards per shot. Unlike other “recoil” stats, this one actually affects recoil.
+SWEP.RecoilStability = 0.35 // How much horizontal drift recoil kick will have. A value of 1 will make recoil perfectly vertical while a value of 0 will make recoil move any direction in a 180-degree cone.
+
+SWEP.RecoilSpreadPenalty = 0.0018 // The amount of extra bloom that is applied with each successive shot of a burst. This amount constitutes a single “unit” of bloom.
+SWEP.HipFireSpreadPenalty = 0.025 // The amount of additional spread (actual spread, not bloom) applied to the weapon when hip firing.
+```
 
 # Handling
+```lua
+SWEP.MoveSpeedMult = 0.925 // The percent of your base movespeed you move at with the weapon deployed. “0.925” would equate to moving at 92.5% your base movespeed.
+SWEP.ShootingSpeedMult = 0.85 // The amount of additional movespeed penalty applied when shooting.
+SWEP.SightedSpeedMult = 0.65 // The amount of additional movespeed penalty applied when sighted.
+
+SWEP.ReloadSpeedMult = 0.5 // The amount of additional movespeed penalty applied when reloading the weapon.
+
+SWEP.AimDownSightsTime = 0.35 // The amount of time, in seconds, it takes to fully enter and exit sights.
+SWEP.SprintToFireTime = 0.38 // The amount of time it takes for the weapon to be able to fire after exiting sprint.
+
+SWEP.Sway = 1 // The amount of base sway applied to the weapon.
+SWEP.ScopedSway = 0.175 // The amount by which sway is multiplied when sighted.
+
+SWEP.FreeAimMaxAngle = 4.5 // The maximum angle, in degrees, of a weapon’s free aim, defined as a 360-degree cone.
+```
 
 # Hold Types and Positions
+```lua
+SWEP.HoldType = "ar2" // The third person holdtype to use for this weapon. See the Garry’s Mod Wiki for a list of holdtypes.
+SWEP.HoldTypeSprint = "passive" // The third person holdtype to use for this weapon when sprinting.
+SWEP.HoldTypeBlindFire = false // Should this weapon use the unique thirdperson holdtype for blind fire.
+
+SWEP.GestureShoot = ACT_HL2MP_GESTURE_RANGE_ATTACK_AR2 // Third person shoot gesture. See the Garry’s Mod Wiki for a list of player gestures.
+SWEP.GestureReload = ACT_HL2MP_GESTURE_RELOAD_SMG1 // Third person reload gesture.
+
+SWEP.PassiveAng = Angle(0, 0, 0)
+SWEP.PassivePos = Vector(0, -2, -4)
+// The position of the weapon on screen when passive.
+
+SWEP.BlindFireAng = Angle(0, 5, 0)
+SWEP.BlindFirePos = Vector(3, -2, -5)
+// The position of the weapon on screen when blind firing. This only affects upwards blind fire. To change the position of left and right blindfire use “BlindFireLeftPos/BlindFireLeftAng” and “BlindFireRightPos/BlindFireRightAng” instead.
+
+SWEP.SprintAng = Angle(30, -15, 0)
+SWEP.SprintPos = Vector(5, 0, -2)
+// The position of the weapon on screen when sprinting.
+
+SWEP.SightAng = Angle(0.05, 0, 0)
+SWEP.SightPos = Vector(-4.66, -7.5, -2.9)
+// The position of the weapon on screen when sighted. To line up a weapon’s iron sights, type “developer 1” in the console to enable the dev crosshair that shows the center of the screen.
+
+SWEP.CorrectivePos = Vector(0, 0, -0.05)
+SWEP.CorrectiveAng = Angle(0.75, 0.7, 0)
+// A sight position modifier to fix inconsistencies with holosights. Use this if the weapon’s viewmodel is misaligned when a holosight is equipped.
+
+SWEP.HolsterVisible = true // Should the weapon be visible on the player when holstered.
+SWEP.HolsterSlot = TacRP.HOLSTER_SLOT_BACK // The holster slot the weapon should be placed in. Use TacRP.HOLSTER_SLOT_BACK for long guns and TacRP.HOLSTER_SLOT_PISTOL for handguns or short weapons.
+SWEP.HolsterPos = Vector(5, -2, -6)
+SWEP.HolsterAng = Angle(0, 0, 0)
+// Position and angle adjustments for the weapon’s holstered model.
+```
 
 # Ammo and Reload
+```lua
+SWEP.ClipSize = 30 // The weapon’s magazine size. (its called clipsize cuz thats a source thing, dont bring it up)
+SWEP.Ammo = "smg1" // The weapon’s ammotype. Uses HL2 ammotypes (see Garry’s Mod Wiki or Valve Developer Community).
+If you want the weapon to use an expanded ammotype when expanded ammos are enabled, use “SWEP.Ammo_Expanded.” Valid expanded ammotypes are:
+ti_pistol_light
+ti_pistol_heavy
+ti_pdw
+ti_rifle
+ti_sniper
+
+SWEP.ReloadTimeMult = 1 // Amount by which the speed of the reload animation is multiplied. Reload times are calculated using the length of the weapon’s reload animation.
+SWEP.DropMagazineModel = "models/weapons/tacint/magazines/ak47.mdl" // If applicable, the model for the weapon’s dropped magazine. Weapons that use shotgun reloads will not drop magazines. Removing this line or setting the field to false will also disable magazine dropping.
+SWEP.DropMagazineImpact = "metal" // What impact sounds should the dropped magazine use. Valid sounds are “metal”, “plastic”, and “pistol.”
+
+SWEP.ReloadUpInTime = 1.65 // The amount of time to wait before the magazine’s ammo is restored. Should correspond to the magazine visually being inserted into the weapon. Does not affect the actual reload time.
+SWEP.DropMagazineTime = 0.65 // The amount of time to wait before spawning the dropped magazine.
+```
 
 # Sounds
+```lua
+local path = "tacrp/weapons/ak47/ak47_" // Not mandatory but a useful Lua function where you can alias a phrase to a longer string. Useful in the case of defining sounds so you do not have to type the full path of the sound file every time you define a sound. You can have as many of these as you want or you can choose to not use them at all.
+
+SWEP.Sound_Shoot = "^" .. path .. "fire-1.wav" // The weapon’s firing sound.
+In this example we see proper usage of our path variable. The carrot (“^”) is used for a Source Engine function that relates to distant sounds, which is beyond the scope of this guide. The double periods (“..”) are used in Lua to connect phrases in a string. In this case, we are using the path variable we defined earlier to condense what would’ve been a long file path into something that’s way easier to type out many times.
+
+SWEP.Sound_Shoot_Silenced = path .. "fire_silenced-1.wav" // The weapons firing sound, when a suppressor is fitted.
+
+SWEP.Vol_Shoot = 120 // The volume of the weapon’s firing sound, in decibels.
+SWEP.ShootPitchVariance = 2.5 // The amount by which the firing sound’s pitch can vary.
+
+// These functions add soundscripts correlating to the sound event calls in the weapon's viewmodel QC file.
+// You should have a corresponding sound event with the same name as the name here in order for it to work.
+local function addsound(name, spath)
+    sound.Add({
+        name = name,
+        channel = 16,
+        volume = 1.0,
+        sound = spath
+    })
+end
+
+addsound("tacint_ak47.remove_clip", path .. "remove_clip.wav")
+addsound("tacint_ak47.insert_clip", path .. "insert_clip.wav")
+addsound("tacint_ak47.boltaction", path .. "boltaction.wav")
+addsound("tacint_ak47.Buttstock_Back", path .. "buttstock_back.wav")
+```
 
 # Effects
+```lua
+// The QC attachment for the muzzle flash effect.
+SWEP.QCA_Muzzle = 1
+// The QC attachment for the shell ejection effect.
+SWEP.QCA_Eject = 2
+
+SWEP.MuzzleEffect = "muzzleflash_ak47" // The muzzle flash effect to use for the weapon. Valid muzzle flash effects are:
+muzzleflash_smg
+muzzleflash_smg_bizon
+muzzleflash_shotgun
+muzzleflash_slug
+muzzleflash_slug_flame
+muzzleflash_pistol
+muzzleflash_pistol_cleric
+muzzleflash_pistol_deagle
+muzzleflash_suppressed
+muzzleflash_mp5
+muzzleflash_MINIMI
+muzzleflash_m79
+muzzleflash_m14
+muzzleflash_ak47
+muzzleflash_ak74
+muzzleflash_m82_tacrp
+muzzleflash_m82_rico
+muzzleflash_m3
+muzzleflash_1
+muzzleflash_3
+muzzleflash_4
+muzzleflash_5
+muzzleflash_6
+
+SWEP.EjectEffect = 2 // The shell eject effect to use for the weapon. Valid eject effects range from 1 to 3.
+1 = Pistol shell
+2 = Rifle shell
+3 = Shotgun shell
+```
 
 # Animations
+```lua
+SWEP.AnimationTranslationTable = {
+    ["fire_iron"] = "fire1_M",
+    ["deploy"] = "deploy",
+    ["fire1"] = "fire1_M",
+    ["fire2"] = "fire2_M",
+    ["fire3"] = "fire3_M",
+    ["fire4"] = "fire4_M",
+    ["fire5"] = {"fire5_M", "fire5_L", "fire5_R"},
+    ["melee"] = {"melee1", "melee2"},
+    ["jam"] = "mid_reload"
+} // The animation translation table allows you to define what animations a weapon should use. You must be aware of what the animation sequences for the model are called.
+
+
+SWEP.ProceduralIronFire = {
+    vm_pos = Vector(0, -0.4, -0.3),
+    vm_ang = Angle(0, 0.5, 0),
+    t = 0.2,
+    tmax = 0.2,
+    bones = {
+        {
+            bone = "ValveBiped.bolt",
+            pos = Vector(0, 0, -3),
+            t0 = 0.01,
+            t1 = 0.15,
+        },
+    },
+}
+```
 
 # Attachments
+```lua
+SWEP.AttachmentElements = {
+    ["foldstock"] = {
+        BGs_VM = {
+            {1, 1}
+        },
+        BGs_WM = {
+            {1, 1}
+        }
+    },
+    ["tactical"] = {
+        BGs_VM = {
+            {2, 1}
+        },
+    },
+} // Attachment elements are activated when an attachment in a certain slot is equipped. Used to do things such as fold folding stocks and adding rails when tacticals or optics are equipped. Elements to be activated are put either in the slot itself (see below) or in the attachment’s Lua, and will activate the element of the same name. The bodygroup settings for the viewmodel and worldmodel as defined here will be applied.
+
+SWEP.NoRMR = true // Set this to true if the RMR sight’s picture is blocked in some fashion.
+
+SWEP.Attachments = {
+    [1] = {
+        PrintName = "Optic",
+        Category = {"optic_cqb", "optic_medium", "optic_sniper"},
+        Bone = "ValveBiped.AK47_rootbone",
+        WMBone = "Box01",
+        InstalledElements = {"tactical"},
+        AttachSound = "tacrp/weapons/optic_on.wav",
+        DetachSound = "tacrp/weapons/optic_off.wav",
+        VMScale = 0.75,
+        Pos_VM = Vector(-5.15, 0.15, 4),
+        Ang_VM = Angle(90, 0, 0),
+        Pos_WM = Vector(0, 3, 0.5),
+        Ang_WM = Angle(0, -90, 0),
+    },
+    [2] = {
+        PrintName = "Muzzle",
+        Category = {"silencer", "muzz_ak"},
+        Bone = "ValveBiped.AK47_rootbone",
+        WMBone = "Box01",
+        AttachSound = "tacrp/weapons/silencer_on.wav",
+        DetachSound = "tacrp/weapons/silencer_off.wav",
+        Pos_VM = Vector(-3.2, 0.075, 27.6),
+        Pos_WM = Vector(0, 28, -1.75),
+        Ang_VM = Angle(90, 0, 0),
+        Ang_WM = Angle(0, -90, 0),
+    },
+    [3] = {
+        PrintName = "Tactical",
+        Category = {"tactical", "tactical_zoom", "tactical_ebullet"},
+        Bone = "ValveBiped.AK47_rootbone",
+        WMBone = "Box01",
+        AttachSound = "tacrp/weapons/flashlight_on.wav",
+        DetachSound = "tacrp/weapons/flashlight_off.wav",
+        Pos_VM = Vector(-3.25, -0.1, 19),
+        Pos_WM = Vector(0, 19, -2),
+        Ang_VM = Angle(90, 0, -90),
+        Ang_WM = Angle(0, -90, 180),
+    },
+    [4] = {
+        PrintName = "Accessory",
+        Category = {"acc", "acc_foldstock", "acc_sling", "acc_duffle", "perk_extendedmag"},
+        AttachSound = "tacrp/weapons/flashlight_on.wav",
+        DetachSound = "tacrp/weapons/flashlight_off.wav",
+    },
+    [5] = {
+        PrintName = "Bolt",
+        Category = {"bolt_automatic"},
+        AttachSound = "TacRP/weapons/flashlight_on.wav",
+        DetachSound = "TacRP/weapons/flashlight_off.wav",
+    },
+    [6] = {
+        PrintName = "Trigger",
+        Category = {"trigger_auto"},
+        AttachSound = "TacRP/weapons/flashlight_on.wav",
+        DetachSound = "TacRP/weapons/flashlight_off.wav",
+    },
+    [7] = {
+        PrintName = "Ammo",
+        Category = {"ammo_rifle"},
+        AttachSound = "TacRP/weapons/flashlight_on.wav",
+        DetachSound = "TacRP/weapons/flashlight_off.wav",
+    },
+    [8] = {
+        PrintName = "Perk",
+        Category = {"perk", "perk_melee", "perk_shooting", "perk_reload"},
+        AttachSound = "tacrp/weapons/flashlight_on.wav",
+        DetachSound = "tacrp/weapons/flashlight_off.wav",
+    },
+}
+```
