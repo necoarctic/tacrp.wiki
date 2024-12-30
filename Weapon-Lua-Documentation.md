@@ -221,11 +221,17 @@ SWEP.BodyDamageMultipliers = {
 SWEP.MuzzleVelocity = 25000
 ```
 
-'Damage_Max' and 'Damage_Min' are the maximum and minimum amount of base damage (before hitgroup modifiers and armor protection values are applied) that the weapon will do, respectively.
+`Damage_Max` and `Damage_Min` are the maximum and minimum amount of base damage (before hitgroup modifiers and armor protection values are applied) that the weapon will do, respectively.
 
-'Range_Min' is the maximum range, in Hammer Units, upto which the weapon will deal its maximum damage. After this distance, damage will begin to fall off.
-'Range_Max' is the range at which the weapon's damage will have dropped off to its minimum damage.
+`Range_Min` is the maximum range, in Hammer Units, upto which the weapon will deal its maximum damage. After this distance, damage will begin to fall off.
+`Range_Max` is the range at which the weapon's damage will have dropped off to its minimum damage.
 The difference between the minimum and maximum ranges determines the severity of damage dropoff.
+
+`Penetration` is how far into solid materials the weapon's bullets will penetrate. The penetration value is based off of the "metal" surface type and the value is in Hammer Units.
+
+`Armor_Penetration` determines how much of incoming damage will be blocked by a player's armor. The Half-Life 2 armor system will block 33% of incoming damage, which will be the case if this value is 0. A value of 1 means the weapon ignores armor and all damage will be taken from the player's health.
+
+>
 
 # Miscellaneous Shooting
 ```lua
