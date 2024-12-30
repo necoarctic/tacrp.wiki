@@ -231,7 +231,13 @@ The difference between the minimum and maximum ranges determines the severity of
 
 `Armor_Penetration` determines how much of incoming damage will be blocked by a player's armor. The Half-Life 2 armor system will block 33% of incoming damage, which will be the case if this value is 0. A value of 1 means the weapon ignores armor and all damage will be taken from the player's health.
 
->
+`BodyDamageMultipliers` affects how damage is modified depending on what body parts are hit.
+> These are the default Half-Life2 hitgroups, and their names should be self-explanatory for the most part.
+> The values defined for each hitgroup is how much incoming damage will be multiplied for that body part.
+> For example, a value of 5 for the Head hitgroup means that headshots deal five times the base damage.
+
+> Overall damage is ultimately determined from a raw damage value, based on the range, with modifiers for armor pen and hitgroups applied additively on top of that value.
+> The weapon's "maximum damage" is merely the damage it will do to an unarmored target, within its minimum range, without any hitgroup modifiers.
 
 # Miscellaneous Shooting
 ```lua
