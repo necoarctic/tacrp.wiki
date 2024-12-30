@@ -224,6 +224,7 @@ SWEP.MuzzleVelocity = 25000
 `Damage_Max` and `Damage_Min` are the maximum and minimum amount of base damage (before hitgroup modifiers and armor protection values are applied) that the weapon will do, respectively.
 
 `Range_Min` is the maximum range, in Hammer Units, upto which the weapon will deal its maximum damage. After this distance, damage will begin to fall off.
+
 `Range_Max` is the range at which the weapon's damage will have dropped off to its minimum damage.
 The difference between the minimum and maximum ranges determines the severity of damage dropoff.
 
