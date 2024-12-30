@@ -200,12 +200,12 @@ TacRP.TTTReplacePreset = {
 
 # Ballistics
 ```lua
-SWEP.Damage_Max = 20 // The weapon’s maximum base damage.
-SWEP.Damage_Min = 12 // The weapon’s minimum base damage.
-SWEP.Range_Min = 1000 // The maximum distance up to which the weapon maintains its maximum damage. Past this distance damage will begin to fall off.
-SWEP.Range_Max = 3000 // The distance at which the weapon will drop to its minimum damage.
-SWEP.Penetration = 7 // How far this weapon’s bullets can penetrate into metal. Defined in Hammer Units (1hu equates to roughly 1 inch).
-SWEP.ArmorPenetration = 0.725 // The amount of armor protection that this weapon ignores, in percentage. A value of 0 means armor will not be penetrated and block the full 33% of incoming damage. A value of 1 (100%) means armor will be ignored and block none of the incoming damage.
+SWEP.Damage_Max = 20
+SWEP.Damage_Min = 12
+SWEP.Range_Min = 1000
+SWEP.Range_Max = 3000
+SWEP.Penetration = 7
+SWEP.ArmorPenetration = 0.725
 
 SWEP.BodyDamageMultipliers = {
     [HITGROUP_HEAD] = 5,
@@ -216,10 +216,16 @@ SWEP.BodyDamageMultipliers = {
     [HITGROUP_LEFTLEG] = 0.85,
     [HITGROUP_RIGHTLEG] = 0.85,
     [HITGROUP_GEAR] = 0.9
-} // The amount by which damage will be multiplied to a specific body part. For example: a value of 2 on the head means headshots deal double damage. These hitgroups are the default HL2 hitgroups and should be pretty self-explanatory (i have no freaking clue what the “gear” hitgroup is though).
+}
 
-SWEP.MuzzleVelocity = 25000 // This value affects the speed of physical bullets as well as the distance at which they stop being hitscan. The higher the value the faster they travel and the further the hitscan trace will go.
+SWEP.MuzzleVelocity = 25000
 ```
+
+'Damage_Max' and 'Damage_Min' are the maximum and minimum amount of base damage (before hitgroup modifiers and armor protection values are applied) that the weapon will do, respectively.
+
+'Range_Min' is the maximum range, in Hammer Units, upto which the weapon will deal its maximum damage. After this distance, damage will begin to fall off.
+'Range_Max' is the range at which the weapon's damage will have dropped off to its minimum damage.
+The difference between the minimum and maximum ranges determines the severity of damage dropoff.
 
 # Miscellaneous Shooting
 ```lua
