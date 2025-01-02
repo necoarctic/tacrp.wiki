@@ -297,7 +297,7 @@ If a weapon features burst fire additional stats can be employed to fine tune it
 >
 > In the second mode bloom affects a weapon's recoil. Shooting for longer will make each successive shot move your point of aim more dramatically, while spread will stay consistent over the entire burst.
 >
-> These modes can be toggled via the spawnmenu or with the 'tacrp_altrecoil' console command.
+> These modes can be toggled via the spawnmenu or with the `tacrp_altrecoil` console command.
 >
 > This explanation is important as the stats here are confusingly named; many do not actually affect recoil, instead affecting bloom, but some in fact do.
 > Keep this in mind when setting these values and always be aware of your bloom behavior setting to ensure you are getting the results you want.
@@ -328,7 +328,7 @@ If a weapon features burst fire additional stats can be employed to fine tune it
 
 `HipfireSpreadPenalty` is the amount of spread penalty, in radians, applied when not sighted.
 
-> If a weapon has undesirable bloom behavior when using alt recoil (bloom affecting weapon recoil), `RecoilAltModifier
+> If a weapon has undesirable bloom behavior when using alt recoil (bloom affecting weapon recoil), `RecoilAltMultiplier` can be used to modify `RecoilSpreadPenalty` when in that mode.
 
 # Handling
 ```lua
