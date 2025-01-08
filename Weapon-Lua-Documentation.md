@@ -1,6 +1,6 @@
 This documents all the fields in a TacRP weapon's Lua file, what their purpose is, and what values should be used. The contents are specifically based on `tacrp_ak47.lua`. When making a new gun, you should copy the Lua file from the most similar existing gun and change its values.
 
-While no high-level programming knowledge should be required, for expediency’s sake, this document assumes some foreknowledge of how Lua is formatted and terms related to the Source Engine. If you don’t recognize a term or don’t understand why Lua elements are written the way they are, you can reference the Valve Developer Community website or the Garry’s Mod Wiki.
+While no high-level programming knowledge should be required, for expediency’s sake, this document assumes some foreknowledge of how Lua is formatted and terms related to the Source Engine. If you don’t recognize a term or don’t understand Lua formatting, you can reference the Valve Developer Community website or the Garry’s Mod Wiki.
 
 # Boilerplate
 
@@ -226,11 +226,12 @@ SWEP.MuzzleVelocity = 25000
 `Range_Min` is the maximum range, in Hammer Units, upto which the weapon will deal its maximum damage. After this distance, damage will begin to fall off.
 
 `Range_Max` is the range at which the weapon's damage will have dropped off to its minimum damage.
-The difference between the minimum and maximum ranges determines the severity of damage dropoff.
+> The difference between the minimum and maximum ranges determines the severity of damage dropoff.
 
-`Penetration` is how far into solid materials the weapon's bullets will penetrate. The penetration value is based off of the "metal" surface type and the value is in Hammer Units.
+`Penetration` is how far, in hU, into solid materials the weapon's bullets will penetrate. The penetration value is based off of the "metal" surface type.
 
-`Armor_Penetration` determines how much of incoming damage will be blocked by a player's armor. The Half-Life 2 armor system will block 33% of incoming damage, which will be the case if this value is 0. A value of 1 means the weapon ignores armor and all damage will be taken from the player's health.
+`Armor_Penetration` determines how much of incoming damage will be blocked by a player's armor. 
+> The Half-Life 2 armor system, by default, will block 33% of incoming damage, which will be the case if this value is 0. A value of 1 means the weapon ignores armor and all incoming damage will be taken from the player's health.
 
 `BodyDamageMultipliers` affects how damage is modified depending on what body parts are hit.
 > These are the default Half-Life2 hitgroups, and their names should be self-explanatory for the most part.
@@ -239,6 +240,8 @@ The difference between the minimum and maximum ranges determines the severity of
 
 > The weapon's "maximum damage" is merely the damage it will do to an unarmored target, within its minimum range, before any hitgroup modifiers.
 > To get a good idea of a weapon's killing power, reference the paper doll damage display in the customize menu and the time-to-kill stat in the stats display.
+
+`MuzzleVelocity` is the speed, in hu/s, at which projectiles fly when physical bullets are enabled. This value will also determine the length of the physbullet's hitscan trace, with larger values travelling further.
 
 # Miscellaneous Shooting
 ```lua
@@ -284,7 +287,7 @@ If a weapon features burst fire additional stats can be employed to fine tune it
 
 `PostBurstDelay` is the amount of time, in seconds, after a burst before another one can be fired. This will only affect the burst-fire mode.
 
-`RPM` is the weapon's rate of fire, in rounds per minute.
+`RPM` is the weapon's rate of fire, in rounds per minute. This value can be modified depending on firemode with `RPMMultBurst` and `RPMMultSemi` respectively.
 
 > Before we describe anything below, we first have to establish what "bloom" is.
 >
@@ -332,56 +335,107 @@ If a weapon features burst fire additional stats can be employed to fine tune it
 
 # Handling
 ```lua
-SWEP.MoveSpeedMult = 0.925 // The percent of your base movespeed you move at with the weapon deployed. “0.925” would equate to moving at 92.5% your base movespeed.
-SWEP.ShootingSpeedMult = 0.85 // The amount of additional movespeed penalty applied when shooting.
-SWEP.SightedSpeedMult = 0.65 // The amount of additional movespeed penalty applied when sighted.
+SWEP.MoveSpeedMult = 0.925
+SWEP.ShootingSpeedMult = 0.85
+SWEP.SightedSpeedMult = 0.65
 
-SWEP.ReloadSpeedMult = 0.5 // The amount of additional movespeed penalty applied when reloading the weapon.
+SWEP.ReloadSpeedMult = 0.5
 
-SWEP.AimDownSightsTime = 0.35 // The amount of time, in seconds, it takes to fully enter and exit sights.
-SWEP.SprintToFireTime = 0.38 // The amount of time it takes for the weapon to be able to fire after exiting sprint.
+SWEP.AimDownSightsTime = 0.35
+SWEP.SprintToFireTime = 0.38
 
-SWEP.Sway = 1 // The amount of base sway applied to the weapon.
-SWEP.ScopedSway = 0.175 // The amount by which sway is multiplied when sighted.
+SWEP.Sway = 1
+SWEP.ScopedSway = 0.175
 
-SWEP.FreeAimMaxAngle = 4.5 // The maximum angle, in degrees, of a weapon’s free aim, defined as a 360-degree cone.
+SWEP.FreeAimMaxAngle = 4.5
 ```
+
+`MoveSpeedMult` is the speed penalty applied to the player's movement when the weapon is deployed. 
+
+> For all movespeed stats, the player's base speed is multiplied by the inputted amount, so in this case `0.925` will result in the player moving at 92.5% their base movespeed with the weapon deployed.
+>
+> Unless otherwise noted, all movespeed penalties are additive and will stack on top of each other.
+
+`ShootingSpeedMult` is the speed penalty applied when firing the weapon.
+
+`SightedSpeedMult` is the speed penalty applied when aiming the weapon. 
+> This penalty will not stack on top of the reload speed penalty (applicable if `Allow Aiming while Reloading` is enabled).
+
+`ReloadSpeedMult` is the speed penalty applied when reloading the weapon.
+
+`AimDownSightsTime` is the amount of time, in seconds, it takes to fully enter and exit the weapon's sights.
+
+`SprintToFireTime` is the amount of time, in seconds, it takes to for the weapon to fully enter and exit the sprinting state.
+
+`Sway` is the amount of sway applied to the weapon. Sway offsets the point of aim and is ignored when holding your breath in sights.
+
+`ScopedSway` is the amount by which sway is multiplied when aiming.
+
+`FreeAimMaxAngle` is the maximum angle of free aim offset a weapon can achieve.
+> Free aim is a mechanic where a weapon's point of aim will move off-center when looking around in hipfire. The range of free aim can be anywhere within a 360-degree cone with a radius of the above defined angle.
 
 # Hold Types and Positions
 ```lua
-SWEP.HoldType = "ar2" // The third person holdtype to use for this weapon. See the Garry’s Mod Wiki for a list of holdtypes.
-SWEP.HoldTypeSprint = "passive" // The third person holdtype to use for this weapon when sprinting.
-SWEP.HoldTypeBlindFire = false // Should this weapon use the unique thirdperson holdtype for blind fire.
+SWEP.HoldType = "ar2"
+SWEP.HoldTypeSprint = "passive"
+SWEP.HoldTypeBlindFire = false
 
-SWEP.GestureShoot = ACT_HL2MP_GESTURE_RANGE_ATTACK_AR2 // Third person shoot gesture. See the Garry’s Mod Wiki for a list of player gestures.
-SWEP.GestureReload = ACT_HL2MP_GESTURE_RELOAD_SMG1 // Third person reload gesture.
+SWEP.GestureShoot = ACT_HL2MP_GESTURE_RANGE_ATTACK_AR2
+SWEP.GestureReload = ACT_HL2MP_GESTURE_RELOAD_SMG1
 
 SWEP.PassiveAng = Angle(0, 0, 0)
 SWEP.PassivePos = Vector(0, -2, -4)
-// The position of the weapon on screen when passive.
 
 SWEP.BlindFireAng = Angle(0, 5, 0)
 SWEP.BlindFirePos = Vector(3, -2, -5)
-// The position of the weapon on screen when blind firing. This only affects upwards blind fire. To change the position of left and right blindfire use “BlindFireLeftPos/BlindFireLeftAng” and “BlindFireRightPos/BlindFireRightAng” instead.
 
 SWEP.SprintAng = Angle(30, -15, 0)
 SWEP.SprintPos = Vector(5, 0, -2)
-// The position of the weapon on screen when sprinting.
 
 SWEP.SightAng = Angle(0.05, 0, 0)
 SWEP.SightPos = Vector(-4.66, -7.5, -2.9)
-// The position of the weapon on screen when sighted. To line up a weapon’s iron sights, type “developer 1” in the console to enable the dev crosshair that shows the center of the screen.
 
 SWEP.CorrectivePos = Vector(0, 0, -0.05)
 SWEP.CorrectiveAng = Angle(0.75, 0.7, 0)
-// A sight position modifier to fix inconsistencies with holosights. Use this if the weapon’s viewmodel is misaligned when a holosight is equipped.
 
-SWEP.HolsterVisible = true // Should the weapon be visible on the player when holstered.
-SWEP.HolsterSlot = TacRP.HOLSTER_SLOT_BACK // The holster slot the weapon should be placed in. Use TacRP.HOLSTER_SLOT_BACK for long guns and TacRP.HOLSTER_SLOT_PISTOL for handguns or short weapons.
+SWEP.HolsterVisible = true
+SWEP.HolsterSlot = TacRP.HOLSTER_SLOT_BACK
 SWEP.HolsterPos = Vector(5, -2, -6)
 SWEP.HolsterAng = Angle(0, 0, 0)
-// Position and angle adjustments for the weapon’s holstered model.
 ```
+
+`HoldType` is the pose, or holdtype, used by players in third person when holding this weapon. For a list of valid holdtypes, see the Garry's Mod Wiki.
+
+`HoldTypeSprint` is the same as above, but will be used when sprinting. 
+> Typically, this is set to `none` for handguns and `passive` for long guns.
+
+`HoldTypeBlindFire` is used to alter the default holdtype in blindfire. Set to false to use the default holdtype.
+
+`GestureShoot` is the animation, or gesture, used by players in third person when firing the weapon. For a list of valid gestures, see the Garry's Mod Wiki.
+
+`Gesture Reload` is the same as above, but will be used when reloading.
+
+> Stats suffixed with `Pos` and `Ang` define the on-screen position of the viewmodel during various actions, offset from its origin. 
+> 
+> `Pos` is the position offset and `Ang` is the angle offset.
+
+`Passive` is used when the weapon is held at the ready in hipfire.
+
+`BlindFire` is used when the weapon is held in blindfire, specifically the "up" position. 
+> If you need to alter the left and right blindfire positions, use `BlindFireLeft` and `BlindFireRight` respectively.
+
+`Sprint` is used when sprinting. This position will also be used whenever the weapon is lowered.
+
+`Sight` is used when the weapon is aimed. 
+> This position is used to align sights. For an easy way to do this, use the command `developer 1` in the console to enable the developer crosshair, which shows the true center of the screen at all times.
+
+`Corrective` is used to tweak the `Sight` position when using holographic optics, such as the Red Dot or EoTech. Adjust this if the weapon's position is correct when using ironsights but disjointed when using optics.
+
+`HolsterVisible` determines if the weapon will be visible on the player's body when holstered.
+
+`HolsterSlot` is where on the player the weapon will be displayed when holstered. Use `TacRP.HOLSTER_SLOT_BACK` to place on your back (typically used for long guns) and `TacRP.HOLSTER_SLOT_PISTOL` to place on your leg (typically used for pistols and short guns).
+
+`HolsterPos` and `HolsterAng` function the same as the previously described position and angle stats, but are used to modify the holster position.
 
 # Ammo and Reload
 ```lua
