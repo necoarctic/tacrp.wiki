@@ -219,7 +219,7 @@ SWEP.BodyDamageMultipliers = {
 SWEP.MuzzleVelocity = 25000
 ```
 
->All values relating to distance are measured in Hammer Units (hU), Source's internal measurement system. For a point of reference, one Hammer Unit equals about one inch, or 2.54 centimeters.
+>All values relating to distance are measured in Hammer Units (hU), Source's internal measurement system. For reference, one Hammer Unit equals about one inch, or 2.54 centimeters.
 
 `Damage_Max` and `Damage_Min` are the maximum and minimum base damage, respectively.
 >This is the damage dealt *before* hitgroup multipliers and the armor penetration value are applied.
@@ -272,67 +272,68 @@ SWEP.RecoilStability = 0.35
 SWEP.RecoilSpreadPenalty = 0.0018
 SWEP.HipFireSpreadPenalty = 0.025
 ```
-`Firemodes` are the weapon's available firemodes. If there is only a single firemode then this should be written "Firemode" (singular). Valid firemode values are:
+`Firemodes` are the weapon's available firing modes (semi, full auto, burst, etc.). Valid firemode values are:
 - 1 = Semi-automatic
 - 2 = Fully-automatic
-- -X = Burst-fire. -- This can be any negative value with the number corresponding to the number of shots to fire. For example: "-3" would be a three round burst, "-2" is two round burst, etc.
+- -X = Burst-fire.
+>Any negative number can be used for burst, with the absolute value being the number of shots fired. e.g.: `-3` will yield a three-round burst.
+>If the weapon only has one fire mode, this attribute should be written as `Firemode` (singular) and does not need to be formatted as a table.
+>The order in which multiple modes are listed will be the order in which they are indexed when switching. In this case, `2` being above `1` means that full-auto will be the default fire mode.
 
-> Manual-action weapons, such as pump-action shotguns or bolt-action rifles, are actually considered semi-automatic weapons with low rates of fire.
-> Try and line up the rate of fire to the animation of the weapon being pumped/bolted or use the 'ShootTimeMult' stat discussed further down.
->
-> In these cases, you can also use the stat 'FiremodeName' to distinguish a manual-action weapon from a true semi-auto. This is purely cosmetic and only used externally for differentiation.
+>Manual-action weapons, such as pump-action shotguns or bolt-action rifles are actually semi-automatic with a low rate of fire.
+>Try and line up the rate of fire to the animation of the weapon being pumped/bolted or use the 'ShootTimeMult' stat discussed further down if you want to target a specific rate of fire.
+>`FiremodeName` can be used to display a custom name for a fire mode, such as "pump-action".
 
-If a weapon features burst fire additional stats can be employed to fine tune its behavior.
+`RunawayBurst` (not seen here) determines whether or not a burst can be interrupted. If true, the weapon will fire the full number of shots in a burst even if the trigger is released partway through one.
 
-`RunawayBurst` determines whether or not a burst can be interrupted. If true, the weapon will fire the full number of shots in a burst even if the trigger is released partway through one.
+`PostBurstDelay` (not seen here) is the amount of time, in seconds, after a burst before another one can be fired. This will only affect the burst-fire mode.
 
-`PostBurstDelay` is the amount of time, in seconds, after a burst before another one can be fired. This will only affect the burst-fire mode.
+`RPM` is the weapon's rate of fire, in rounds per minute. 
+>This value can be modified per fire mode with `RPMMultBurst` and `RPMMultSemi` respectively.
 
-`RPM` is the weapon's rate of fire, in rounds per minute. This value can be modified depending on firemode with `RPMMultBurst` and `RPMMultSemi` respectively.
+>Weapons use RPM to determine how quickly after a shot that a new action, such as melee bashing or reloading, can be performed.
 
-> Before we describe anything below, we first have to establish what "bloom" is.
->
-> "Bloom" is a mechanic in FPS games where the longer one shoots for the more penalties to their accuracy or recoil are applied.
-> Bloom is accumulated over the course of a series of consecutive shots, automatic or not (which hereafter will be referred to as a "burst," not to be confused with burst-fire) and dissipates when not shooting.
->
-> TacRP has two different bloom behavior modes that affect different shooting stats.
->
-> In the first mode, which is the default behavior, bloom will affect a weapon's spread. Shooting for longer results in shots being less accurate, while the recoil kick will stay consistent over the entire burst.
->
-> In the second mode bloom affects a weapon's recoil. Shooting for longer will make each successive shot move your point of aim more dramatically, while spread will stay consistent over the entire burst.
->
-> These modes can be toggled via the spawnmenu or with the `tacrp_altrecoil` console command.
->
-> This explanation is important as the stats here are confusingly named; many do not actually affect recoil, instead affecting bloom, but some in fact do.
-> Keep this in mind when setting these values and always be aware of your bloom behavior setting to ensure you are getting the results you want.
+>Tangent on the concept of bloom
+> > "Bloom" refers to penalties applied to a weapon's shooting stats that are accumulated over the course of a "burst."
+> > In this case, "burst" is not referring to burst-fire but the period of time from when the player pulls the trigger to when it is released or the weapon otherwise stops firing.
+> >
+> >Bloom is accumulated during a burst and will begin to dissipate when the burst ends. 
+> >Each shot in a burst will add however many "units" of bloom are defined by `RecoilPerShot` until the maximum bloom value is reached.
+> >The value of each unit is determined by `RecoilSpreadPenalty`.
+> >
+> >By default, TacRP's burst affects the weapon's spread, meaning worse spread over the course of longer bursts.
+> >When the alternate bloom mode is enabled, bloom instead affects recoil kick, meaning the player's point of aim moves more dramatically over longer bursts.
+> >
+> >The distinction of "bloom" is necessary to keep in mind as this is what the "recoil" and "spread" stats below are *actually* affecting, despite what they're named. 
 
-`Spread` is the base spread value of the weapon, in radians. This is the spread angle when stationary, sighted and with no bloom.
+`Spread` determines the base spread value of the weapon, in radians. 
+>This is the spread angle when stationary, sighted and with no bloom.
 
 `ShootTimeMult` scales the speed of the firing animation. Mostly used to line up an animation to the rate of fire or sound effects (as pumping/bolting sounds are sometimes part of the firing sound itself).
 
-`RecoilResetInstant` if set to true will cause the bloom reset timer (see `RecoilResetTime`) to start running the moment the trigger is released. If false, the weapon's RPM will be taken into consideration and the reset timer will begin the next time the weapon is able to fire. Only really noticeable on weapons with a low rate of fire.
+`RecoilResetInstant` if set to true, the bloom reset timer will start running the moment a burst ends. If false, the timer will start on the next valid firing interval.
+>This is only really noticable on weapons with a low rate of fire. e.g.: If a weapon has an RPM of `1`, the timer will not begin until a full minute after the end of a burst as that would be the next valid firing interval.
 
-`RecoilPerShot` is how many units of bloom (see `RecoilSpreadPenalty`) are added with every shot.
+`RecoilPerShot` determines how many units of bloom are added with every shot.
 
-`RecoilMaximum` is the maximum units of bloom that a weapon can accumulate. The weapon's bloom will stop increasing once this value is reached.
+`RecoilMaximum` is the maximum units of bloom that can be accumulated.
 
-`RecoilResetTime` is the amount of time, in seconds, before which bloom will begin to dissipate. If `RecoilResetInstant` is true, this timer starts running the moment the trigger is released.
+`RecoilResetTime` is the amount of time, in seconds, before which bloom will begin to dissipate.
 
-`RecoilDissipationRate` is the speed at which bloom dissipates. High values result in faster dissipation.
+`RecoilDissipationRate` is the speed at which bloom dissipates. Higher values yield faster dissipation.
 
-`RecoilFirstShotMult` will multiply the first shot in a burst by this this amount. The first shot in a burst is a shot fired with no bloom or the first shot fired after bloom starts dissipating.
+`RecoilFirstShotMult` will multiply the bloom of the first shot in a burst by this this amount. The "first shot" is any shot taken when there is no accumulated bloom or bloom is currently dissipating.
 
 `RecoilVisualKick` is the amount of screen movement experienced when firing the weapon. This is a purely visual effect and does not move your point of aim.
 
-`RecoilKick` is the amount by which your point of aim is moved or "kicked" with each shot. In other words, _actual_ recoil.
+`RecoilKick` determines how much the point of aim is moved or "kicked" with each shot.
 
-`RecoilStability` determines the amount of horizontal recoil a weapon has. A value of 1 will make the weapon's recoil entirely vertical.
+`RecoilStability` determines the amount of horizontal recoil a weapon has. A value of 1 will eliminate all horizontal recoil.
 
-`RecoilSpreadPenalty` is the value of a single unit of bloom, in radians. This is the amount of bloom added per unit. If `RecoilPerShot` is 2, twice this value is added on every shot.
+`RecoilSpreadPenalty` determines the value of a single unit of bloom in radians.
+>`RecoilAltMultiplier` can be used to modify this value when using alternate bloom.
 
-`HipfireSpreadPenalty` is the amount of spread penalty, in radians, applied when not sighted.
-
-> If a weapon has undesirable bloom behavior when using alt recoil (bloom affecting weapon recoil), `RecoilAltMultiplier` can be used to modify `RecoilSpreadPenalty` when in that mode.
+`HipfireSpreadPenalty` determines the additional amount of spread, in radians, added to a unit of bloom when in hipfire.
 
 # Handling
 ```lua
@@ -351,29 +352,33 @@ SWEP.ScopedSway = 0.175
 SWEP.FreeAimMaxAngle = 4.5
 ```
 
-`MoveSpeedMult` is the speed penalty applied to the player's movement when the weapon is deployed. 
-
-> For all movespeed stats, the player's base speed is multiplied by the inputted amount, so in this case `0.925` will result in the player moving at 92.5% their base movespeed with the weapon deployed.
+>All speed stats are multipliers applied on top of the player's base speed. e.g.: A value of `0.92` means the player can move at 92% their base speed with the weapon deployed.
 >
-> Unless otherwise noted, all movespeed penalties are additive and will stack on top of each other.
+>Garry's Mod's default movespeed values are (in hU/s) `200` for running, `100` for walking and `400` for sprinting.
+>
+>All multipliers are additive and stack on top of each other unless otherwise noted.
 
-`ShootingSpeedMult` is the speed penalty applied when firing the weapon.
+`MoveSpeedMult` determines the speed penalty when the weapon is deployed. 
 
-`SightedSpeedMult` is the speed penalty applied when aiming the weapon. 
-> This penalty will not stack on top of the reload speed penalty (applicable if `Allow Aiming while Reloading` is enabled).
+`ShootingSpeedMult` determines the speed penalty added when firing the weapon.
 
-`ReloadSpeedMult` is the speed penalty applied when reloading the weapon.
+`SightedSpeedMult` determines the speed penalty added when aiming the weapon. 
+>This penalty will not stack on top of the reload speed penalty (applicable if `Allow Aiming while Reloading` is enabled).
 
-`AimDownSightsTime` is the amount of time, in seconds, it takes to fully enter and exit the weapon's sights.
+`ReloadSpeedMult` determines the speed penalty added when reloading the weapon.
 
-`SprintToFireTime` is the amount of time, in seconds, it takes to for the weapon to fully enter and exit the sprinting state.
+`AimDownSightsTime` determines the amount of time, in seconds, it takes to fully enter and exit the weapon's sights.
+>The hipfire spread penalty is not eliminated until the sights state has been fully entered.
 
-`Sway` is the amount of sway applied to the weapon. Sway offsets the point of aim and is ignored when holding your breath in sights.
+`SprintToFireTime` determines the amount of time, in seconds, it takes to for the weapon to fully enter and exit the sprinting state.
+>The weapon cannot fire until the sprinting state has been fully exited.
 
-`ScopedSway` is the amount by which sway is multiplied when aiming.
+`Sway` determines the amount of sway applied to the weapon. Sway offsets the point of aim and is ignored when holding your breath in sights.
 
-`FreeAimMaxAngle` is the maximum angle of free aim offset a weapon can achieve.
-> Free aim is a mechanic where a weapon's point of aim will move off-center when looking around in hipfire. The range of free aim can be anywhere within a 360-degree cone with a radius of the above defined angle.
+`ScopedSway` determines the amount by which sway is multiplied when aiming.
+
+`FreeAimMaxAngle` determines the maximum angle of free aim offset a weapon can achieve.
+>Free aim is a mechanic where a weapon's point of aim will move off-center when looking around in hipfire. The range of free aim can be anywhere within a 360-degree cone with a radius of the above defined angle.
 
 # Hold Types and Positions
 ```lua
