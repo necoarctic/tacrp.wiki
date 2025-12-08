@@ -247,8 +247,6 @@ SWEP.MuzzleVelocity = 25000
 `MuzzleVelocity` is the speed, in hU/s, at which bullets fly when physical bullets are enabled.
 >Physbullets will still have a hitscan trace up to a certain range. The higher the muzzle velocity, the longer this trace.
 
-*below is work in progress*
-
 # Miscellaneous Shooting
 ```lua
 SWEP.Firemodes = {
@@ -414,58 +412,78 @@ SWEP.HolsterSlot = TacRP.HOLSTER_SLOT_BACK
 SWEP.HolsterPos = Vector(5, -2, -6)
 SWEP.HolsterAng = Angle(0, 0, 0)
 ```
+>Stats that contain `Pos` (position) or `Ang` (angle) define the on-screen position of the viewmodel during various actions, denoted as offsets from the viewmodel's origin.
+>
+>Position use vectors ( `Vector(x, y, z)` ) and angle stats, expectedly, use angles ( `Angle(x, y, z)` ). Vectors are measured in hU and angles in degrees of rotation.
 
-`HoldType` is the pose, or holdtype, used by players in third person when holding this weapon. For a list of valid holdtypes, see the Garry's Mod Wiki.
+`HoldType` determines the holdtype, or pose, used by playermodels in third person when holding this weapon.
 
 `HoldTypeSprint` is the same as above, but will be used when sprinting. 
 > Typically, this is set to `none` for handguns and `passive` for long guns.
 
-`HoldTypeBlindFire` is used to alter the default holdtype in blindfire. Set to false to use the default holdtype.
+`HoldTypeBlindFire` alters the default holdtype when in blindfire. Set to false to use the default holdtype.
 
-`GestureShoot` is the animation, or gesture, used by players in third person when firing the weapon. For a list of valid gestures, see the Garry's Mod Wiki.
+`GestureShoot` determines the gesture used when firing.
 
-`Gesture Reload` is the same as above, but will be used when reloading.
+`GestureReload` is the same as above, but will be used when reloading.
 
-> Stats suffixed with `Pos` and `Ang` define the on-screen position of the viewmodel during various actions, offset from its origin. 
-> 
-> `Pos` is the position offset and `Ang` is the angle offset.
+`PassivePos` and `PassiveAng` determine the position of the weapon in hipfire. This is the general on-screen position of the weapon.
 
-`Passive` is used when the weapon is held at the ready in hipfire.
+`BlindFirePos` and `BlindFireAng` determine the position of the weapon when blindfiring up. The additional `BlindFireLeftPos`/`BlindFireLeftAng` and `BlindFireRightPos`/`BlindFireRightAng` stats (both not seen here), determine the position of the weapon when blindfiring left and right, respectively.
+>If no position and angle are defined for blindfire, the weapon will use the default values defined in the base.
 
-`BlindFire` is used when the weapon is held in blindfire, specifically the "up" position. 
-> If you need to alter the left and right blindfire positions, use `BlindFireLeft` and `BlindFireRight` respectively.
+`Sprint` is used when sprinting. This position will also be used whenever the weapon is lowered, such as when the safety is engaged.
 
-`Sprint` is used when sprinting. This position will also be used whenever the weapon is lowered.
+`Sight` is used when the weapon is aimed. This position should line up with ironsights.
+>To help with positioning, enable developer mode (`developer 1` in console) to display the debug crosshair, which shows the true point of aim.
 
-`Sight` is used when the weapon is aimed. 
-> This position is used to align sights. For an easy way to do this, use the command `developer 1` in the console to enable the developer crosshair, which shows the true center of the screen at all times.
+`Corrective` is used to tweak the `Sight` position when using holographic optics, such as the Red Dot or EoTech. Use if the weapon's model is positioned incorrectly when using holosights.
 
-`Corrective` is used to tweak the `Sight` position when using holographic optics, such as the Red Dot or EoTech. Adjust this if the weapon's position is correct when using ironsights but disjointed when using optics.
+``CustomizePos`` and ``CustomizeAng`` (both not seen here) determine the position of the weapon when the customize menu is open.
+>Like blindfire, this will fall back to a default set of values if this isn't defined.
 
 `HolsterVisible` determines if the weapon will be visible on the player's body when holstered.
 
-`HolsterSlot` is where on the player the weapon will be displayed when holstered. Use `TacRP.HOLSTER_SLOT_BACK` to place on your back (typically used for long guns) and `TacRP.HOLSTER_SLOT_PISTOL` to place on your leg (typically used for pistols and short guns).
+`HolsterSlot` is where on the player the weapon will be displayed when holstered. Use `TacRP.HOLSTER_SLOT_BACK` to place on the player's back and `TacRP.HOLSTER_SLOT_PISTOL` to place on the leg.
 
-`HolsterPos` and `HolsterAng` function the same as the previously described position and angle stats, but are used to modify the holster position.
+`HolsterPos` and `HolsterAng` offset the holstered weapon from the default position.
+
+>For a list of valid holdtypes, see here: `https://wiki.facepunch.com/gmod/Hold_Types`
+>
+>For a list of valid gestures, see here: `https://wiki.facepunch.com/gmod/Enums/ACT`
 
 # Ammo and Reload
 ```lua
-SWEP.ClipSize = 30 // The weapon’s magazine size. (its called clipsize cuz thats a source thing, dont bring it up)
-SWEP.Ammo = "smg1" // The weapon’s ammotype. Uses HL2 ammotypes (see Garry’s Mod Wiki or Valve Developer Community).
-If you want the weapon to use an expanded ammotype when expanded ammos are enabled, use “SWEP.Ammo_Expanded.” Valid expanded ammotypes are:
-ti_pistol_light
-ti_pistol_heavy
-ti_pdw
-ti_rifle
-ti_sniper
+SWEP.ClipSize = 30 
+SWEP.Ammo = "smg1" 
 
-SWEP.ReloadTimeMult = 1 // Amount by which the speed of the reload animation is multiplied. Reload times are calculated using the length of the weapon’s reload animation.
-SWEP.DropMagazineModel = "models/weapons/tacint/magazines/ak47.mdl" // If applicable, the model for the weapon’s dropped magazine. Weapons that use shotgun reloads will not drop magazines. Removing this line or setting the field to false will also disable magazine dropping.
-SWEP.DropMagazineImpact = "metal" // What impact sounds should the dropped magazine use. Valid sounds are “metal”, “plastic”, and “pistol.”
+SWEP.ReloadTimeMult = 1 
+SWEP.DropMagazineModel = "models/weapons/tacint/magazines/ak47.mdl" 
+SWEP.DropMagazineImpact = "metal"
 
-SWEP.ReloadUpInTime = 1.65 // The amount of time to wait before the magazine’s ammo is restored. Should correspond to the magazine visually being inserted into the weapon. Does not affect the actual reload time.
-SWEP.DropMagazineTime = 0.65 // The amount of time to wait before spawning the dropped magazine.
+SWEP.ReloadUpInTime = 1.65
+SWEP.DropMagazineTime = 0.65
 ```
+
+`ClipSize` determines the default magazine size of the weapon.
+
+`Ammo` determines the ammotype the weapon will use. Commonly used ammotypes are:
+- `pistol` for pistol ammo. Used for pistols, SMGs and any other pistol-caliber weapon.
+- `357` for magnum ammo. Used for magnum pistols and sniper rifles.
+- `smg1` for SMG ammo. Used for assault rifles and other "medium" caliber weapons.
+- `buckshot` for shotgun ammo.
+- `AR2` for pulse rifle ammo. Used for battle rifles, some marksman rifles and other "heavy" caliber weapons.
+- `SMG1_Grenade` for SMG grenades. Used for grenade launchers like the M320.
+- `RPG_Round` for rockets. Used for rocket launchers like the RPG-7.
+
+`Ammo_Expanded` (not seen here) determines the type of ammo the weapon will use when TacRP's expanded ammo is enabled. If not defined, the weapon's ammotype wont change. Valid expanded ammotypes are:
+- ti_pistol_light
+- ti_pistol_heavy
+- ti_pdw
+- ti_rifle
+- ti_sniper
+
+>For a list of default ammotypes, see here: `https://wiki.facepunch.com/gmod/Default_Ammo_Types`
 
 # Sounds
 ```lua
@@ -506,10 +524,10 @@ SWEP.QCA_Eject = 2
 SWEP.MuzzleEffect = "muzzleflash_ak47"
 
 SWEP.EjectEffect = 2
-1 = Pistol shell
-2 = Rifle shell
-3 = Shotgun shell
 ```
+
+`QCA_Muzzle` defines the QC attachment point to use for the muzzle flash effect. ``QCA_Eject`` is the same, but for the shell ejection effect. 
+
 ``MuzzleEffect`` determines what particle effect is used for the weapon's muzzle flash. Valid effects are:
 - muzzleflash_smg
 - muzzleflash_smg_bizon
@@ -536,6 +554,11 @@ SWEP.EjectEffect = 2
 - muzzleflash_6
 >These are all effects that are included in the base's vanilla .pcf file. If you are handy with the Source particle editor or include a custom .pcf in your addon, you can reference other effects.
 
+``EjectEffect`` determines what type of shell the weapon ejects. Valid effects are:
+- `1` for pistol casings.
+- `2` for rifle casings.
+- `3` for shotgun shells.
+>Custom eject effects can be defined in Lua
 
 # Animations
 ```lua
