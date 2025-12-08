@@ -179,8 +179,6 @@ Weapons' stats in the Lua file correlate to their Tiered stats. When a different
 >
 >An additional quirk of Untiered/TTT balance is that Marksman Rifles and Sniper Rifles have reverse damage ramping (close range does less damage).
 
-*below is work in progress*
-
 `TTTReplace` determines what TTT weapon spawns the weapon will replace. This is a table with the key being the TTT weapon class and value being relative weight. In most cases, you can just pick a value from this preset table:
 ```lua
 TacRP.TTTReplacePreset = {
@@ -221,27 +219,30 @@ SWEP.BodyDamageMultipliers = {
 SWEP.MuzzleVelocity = 25000
 ```
 
-`Damage_Max` and `Damage_Min` are the maximum and minimum amount of base damage (before hitgroup modifiers and armor protection values are applied) that the weapon will do, respectively.
+>All values relating to distance are measured in Hammer Units (hU), Source's internal measurement system. For a point of reference, one Hammer Unit equals about one inch, or 2.54 centimeters.
 
-`Range_Min` is the maximum range, in Hammer Units, upto which the weapon will deal its maximum damage. After this distance, damage will begin to fall off.
+`Damage_Max` and `Damage_Min` are the maximum and minimum base damage, respectively.
+>This is the damage dealt *before* hitgroup multipliers and the armor penetration value are applied.
 
-`Range_Max` is the range at which the weapon's damage will have dropped off to its minimum damage.
-> The difference between the minimum and maximum ranges determines the severity of damage dropoff.
+`Range_Min` is the range at which the weapon's damage will begin to drop off. Up until this range, the weapon will always deal its maximum damage.
 
-`Penetration` is how far, in hU, into solid materials the weapon's bullets will penetrate. The penetration value is based off of the "metal" surface type.
+`Range_Max` is the range at which the weapon's damage will have fully dropped off to its minimum damage.
+>The difference between the minimum and maximum ranges determines the severity of damage dropoff.
 
-`Armor_Penetration` determines how much of incoming damage will be blocked by a player's armor. 
-> The Half-Life 2 armor system, by default, will block 33% of incoming damage, which will be the case if this value is 0. A value of 1 means the weapon ignores armor and all incoming damage will be taken from the player's health.
+`Penetration` is how far into a solid surface the bullet will penetrate. This value correlates to the "metal" surface type.
 
-`BodyDamageMultipliers` affects how damage is modified depending on what body parts are hit.
-> These are the default Half-Life2 hitgroups, and their names should be self-explanatory for the most part.
-> The values defined for each hitgroup is how much incoming damage will be multiplied for that body part.
-> For example, a value of 5 for the Head hitgroup means that headshots deal five times the base damage.
+`Armor_Penetration` determines how effective the weapon is at shredding armor. 
+>At a value of 0, armor will block 33% of incoming damage. At a value of 1, armor is completely ignored.
 
-> The weapon's "maximum damage" is merely the damage it will do to an unarmored target, within its minimum range, before any hitgroup modifiers.
-> To get a good idea of a weapon's killing power, reference the paper doll damage display in the customize menu and the time-to-kill stat in the stats display.
+`BodyDamageMultipliers` determine how much incoming damage to a specific body part is multiplied.
+>For example, a value of 5 for the Head hitgroup means that headshots deal five times the base damage.
 
-`MuzzleVelocity` is the speed, in hu/s, at which projectiles fly when physical bullets are enabled. This value will also determine the length of the physbullet's hitscan trace, with larger values travelling further.
+>Final damage output is essentially `(Base Damage * Hitgroup Multiplier) * Armor Protection%`
+
+`MuzzleVelocity` is the speed, in hU/s, at which bullets fly when physical bullets are enabled.
+>Physbullets will still have a hitscan trace up to a certain range. The higher the muzzle velocity, the longer this trace.
+
+*below is work in progress*
 
 # Miscellaneous Shooting
 ```lua
