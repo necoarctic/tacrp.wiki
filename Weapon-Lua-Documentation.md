@@ -448,6 +448,7 @@ SWEP.HolsterAng = Angle(0, 0, 0)
 
 `HolsterPos` and `HolsterAng` offset the holstered weapon from the default position.
 
+
 >For a list of valid holdtypes, see here: `https://wiki.facepunch.com/gmod/Hold_Types`
 >
 >For a list of valid gestures, see here: `https://wiki.facepunch.com/gmod/Enums/ACT`
@@ -483,22 +484,34 @@ SWEP.DropMagazineTime = 0.65
 - ti_rifle
 - ti_sniper
 
+`ReloadTimeMult` determines the speed of the reload. This is done by multiplying the reload animation by this value.
+
+`DropMagazineModel` determines the model for the magazine that is dropped when reloading. Set to `false` to disable mag dropping.
+
+`DropMagazineImpact` determines the sound the dropped magazine makes when hitting the ground. Valid sounds are:
+- `metal` for metal magazines.
+- `plastic` for plastic magazines.
+- `pistol` for pistol or other wise small magazines.
+
+`ReloadUpInTime` determines how long it takes for the weapon's mag to be replenished with ammo once the reload is initiated, regardless of the animation's length.
+>After the magazine has been replenished, the reloading state cannot be cancelled.
+
+`DropMagazineTime` determines how long it takes the dropped magazine model to be spawned once the reload is initiated.
+
+
 >For a list of default ammotypes, see here: `https://wiki.facepunch.com/gmod/Default_Ammo_Types`
 
 # Sounds
 ```lua
-local path = "tacrp/weapons/ak47/ak47_" // Not mandatory but a useful Lua function where you can alias a phrase to a longer string. Useful in the case of defining sounds so you do not have to type the full path of the sound file every time you define a sound. You can have as many of these as you want or you can choose to not use them at all.
+local path = "tacrp/weapons/ak47/ak47_"
 
-SWEP.Sound_Shoot = "^" .. path .. "fire-1.wav" // The weapon’s firing sound.
-In this example we see proper usage of our path variable. The carrot (“^”) is used for a Source Engine function that relates to distant sounds, which is beyond the scope of this guide. The double periods (“..”) are used in Lua to connect phrases in a string. In this case, we are using the path variable we defined earlier to condense what would’ve been a long file path into something that’s way easier to type out many times.
+SWEP.Sound_Shoot = "^" .. path .. "fire-1.wav"
 
-SWEP.Sound_Shoot_Silenced = path .. "fire_silenced-1.wav" // The weapons firing sound, when a suppressor is fitted.
+SWEP.Sound_Shoot_Silenced = path .. "fire_silenced-1.wav"
 
-SWEP.Vol_Shoot = 120 // The volume of the weapon’s firing sound, in decibels.
-SWEP.ShootPitchVariance = 2.5 // The amount by which the firing sound’s pitch can vary.
+SWEP.Vol_Shoot = 120
+SWEP.ShootPitchVariance = 2.5
 
-// These functions add soundscripts correlating to the sound event calls in the weapon's viewmodel QC file.
-// You should have a corresponding sound event with the same name as the name here in order for it to work.
 local function addsound(name, spath)
     sound.Add({
         name = name,
@@ -513,6 +526,16 @@ addsound("tacint_ak47.insert_clip", path .. "insert_clip.wav")
 addsound("tacint_ak47.boltaction", path .. "boltaction.wav")
 addsound("tacint_ak47.Buttstock_Back", path .. "buttstock_back.wav")
 ```
+
+`Sound_Shoot` determines the sound when firing the weapon unsuppressed.
+
+`Sound_Shoot_Silenced` is the same as above, but used when suppressed.
+
+`Vol_Shoot` determines the weapon's firing volume, which affects how far away it can be heard.
+
+`ShootPitchVariance` determines by how much the sound will be randomly pitched up or down on each shot. The value is the range of pitch shifting.
+
+The ``addsound`` lines correspond to sounds that play as QC events during animations. QC functions are beyond the scope of this guide, but in brief, the names of these sounds should be exactly the same as they are in the weapon's QC script, and reference the correct sound file.
 
 # Effects
 ```lua
