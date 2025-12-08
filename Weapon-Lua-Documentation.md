@@ -128,8 +128,6 @@ SWEP.SlotAlt = 3
 
 > For SlotAlt conventions, SMGs/Assault Rifles = 2, Shotguns/Snipers = 3, Launchers = 4.
 
-*below is work in progress*
-
 # Balance Modes
 ```lua
 SWEP.BalanceStats = {
@@ -167,15 +165,21 @@ SWEP.TTTReplace = TacRP.TTTReplacePreset.AssaultRifle
 
 Weapons' stats in the Lua file correlate to their Tiered stats. When a different balance mode is enabled (Untiered or TTT), stats from this table will override the ones in the Lua file. You should use the same fields in here.
 
-> Tangent on balance considerations:
+>Tangent on balance considerations:
 >
-> TacRP's tier system is intended to help the weapon base function in different gameplay environments.
+>TacRP's tier system is intended to help the weapon base function in different gameplay environments. Tiered is made for gamemodes with an economy system (e.g. DarkRP), TTT is for TTT, and Untiered is for most other modes.
 >
-> Tiered is the default mode, intended for gameplay environments with an economy, such as roleplay or a PVP/PVE game with weapon progression. In this mode, lower tiers will perform worse than higher tiers. In this mode, sniper rifles will have damage falloff, the same as weapons in other subcategories.
+>In Tiered balance, lower tier weapons tend to have slightly worse performance than higher tier weapons. This increases the overall time-to-kill, which is preferable in roleplay gamemodes.
 >
-> Untiered is intended for Sandbox. This mode will adjust weapons to have less performance disparity across tiers, with Operator as the anchor. Generally speaking, weapons in the Operator tier will not be altered, weapons in lower tiers (Security, Consumer, Value) will be buffed and weapons in the higher tiers (Elite, Exotic) will be nerfed. In this mode, sniper rifles will have damage rampup, meaning they deal more damage the further away the shooter is from the target.
+>Only some Value tier weapons have innate jam chance, generally reserved to junk/antique guns. If a gun has a jam chance, it is typically reduced significantly (but not removed) in other balance modes. Also remember to add bolt_jammable to the bolt attachment categories.
 >
-> TTT is rather self-explanatory, being intended specifically for Trouble in Terrorist Town. In this mode weapons will typically have lower rates of fire, longer reload times and do less damage, resulting in a high time-to-kill like vanilla TTT. Like Untiered, snipers have damage rampup in this mode.
+>Untiered weapons have around the lethality of Operator grade weapons. Generally, Operator grade weapons are not modified in Untiered balance, lower tier weapons gets buffed, and higher tier weapons get nerfed.
+>
+>TTT balance reduces all weapons' damage significantly to match vanilla TTT weapons in terms of lethality. This usually means also reducing the firerate of the weapons.
+>
+>An additional quirk of Untiered/TTT balance is that Marksman Rifles and Sniper Rifles have reverse damage ramping (close range does less damage).
+
+*below is work in progress*
 
 `TTTReplace` determines what TTT weapon spawns the weapon will replace. This is a table with the key being the TTT weapon class and value being relative weight. In most cases, you can just pick a value from this preset table:
 ```lua
