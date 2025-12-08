@@ -5,6 +5,8 @@ While no high-level programming knowledge should be required, for expediency’s
 As a primer, every stat string will start with the `SWEP.` prefix, indicating that this is a weapon statistic. If you delve into making attachments or entities you will notice they use a similar prefix convention; `ATT.` and `ENT.` respectively.
 For the sake of simplicity, this prefix is ommitted from stat labels when they are described in abstract.
 
+Text that is proceeded by two hyphens (`--`) or two forward slashes (`//`) are comments, a way to notate what a piece of code or a statistic is/does in plain English.
+
 # Boilerplate
 
 ```lua
