@@ -503,36 +503,39 @@ SWEP.QCA_Muzzle = 1
 // The QC attachment for the shell ejection effect.
 SWEP.QCA_Eject = 2
 
-SWEP.MuzzleEffect = "muzzleflash_ak47" // The muzzle flash effect to use for the weapon. Valid muzzle flash effects are:
-muzzleflash_smg
-muzzleflash_smg_bizon
-muzzleflash_shotgun
-muzzleflash_slug
-muzzleflash_slug_flame
-muzzleflash_pistol
-muzzleflash_pistol_cleric
-muzzleflash_pistol_deagle
-muzzleflash_suppressed
-muzzleflash_mp5
-muzzleflash_MINIMI
-muzzleflash_m79
-muzzleflash_m14
-muzzleflash_ak47
-muzzleflash_ak74
-muzzleflash_m82_tacrp
-muzzleflash_m82_rico
-muzzleflash_m3
-muzzleflash_1
-muzzleflash_3
-muzzleflash_4
-muzzleflash_5
-muzzleflash_6
+SWEP.MuzzleEffect = "muzzleflash_ak47"
 
-SWEP.EjectEffect = 2 // The shell eject effect to use for the weapon. Valid eject effects range from 1 to 3.
+SWEP.EjectEffect = 2
 1 = Pistol shell
 2 = Rifle shell
 3 = Shotgun shell
 ```
+``MuzzleEffect`` determines what particle effect is used for the weapon's muzzle flash. Valid effects are:
+- muzzleflash_smg
+- muzzleflash_smg_bizon
+- muzzleflash_shotgun
+- muzzleflash_slug
+- muzzleflash_slug_flame
+- muzzleflash_pistol
+- muzzleflash_pistol_cleric
+- muzzleflash_pistol_deagle
+- muzzleflash_suppressed
+- muzzleflash_mp5
+- muzzleflash_MINIMI
+- muzzleflash_m79
+- muzzleflash_m14
+- muzzleflash_ak47
+- muzzleflash_ak74
+- muzzleflash_m82_tacrp
+- muzzleflash_m82_rico
+- muzzleflash_m3
+- muzzleflash_1
+- muzzleflash_3
+- muzzleflash_4
+- muzzleflash_5
+- muzzleflash_6
+>These are all effects that are included in the base's vanilla .pcf file. If you are handy with the Source particle editor or include a custom .pcf in your addon, you can reference other effects.
+
 
 # Animations
 ```lua
@@ -546,7 +549,7 @@ SWEP.AnimationTranslationTable = {
     ["fire5"] = {"fire5_M", "fire5_L", "fire5_R"},
     ["melee"] = {"melee1", "melee2"},
     ["jam"] = "mid_reload"
-} // The animation translation table allows you to define what animations a weapon should use. You must be aware of what the animation sequences for the model are called.
+}
 
 
 SWEP.ProceduralIronFire = {
@@ -581,7 +584,7 @@ SWEP.AttachmentElements = {
             {2, 1}
         },
     },
-} // Attachment elements are activated when an attachment in a certain slot is equipped. Used to do things such as fold folding stocks and adding rails when tacticals or optics are equipped. Elements to be activated are put either in the slot itself (see below) or in the attachment’s Lua, and will activate the element of the same name. The bodygroup settings for the viewmodel and worldmodel as defined here will be applied.
+}
 
 SWEP.NoRMR = true // Set this to true if the RMR sight’s picture is blocked in some fashion.
 
