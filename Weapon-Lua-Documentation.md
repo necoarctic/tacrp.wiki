@@ -2,6 +2,9 @@ This documents all the fields in a TacRP weapon's Lua file, what their purpose i
 
 While no high-level programming knowledge should be required, for expediency’s sake, this document assumes some foreknowledge of how Lua is formatted and terms related to the Source Engine. If you don’t recognize a term or don’t understand Lua formatting, you can reference the Valve Developer Community website or the Garry’s Mod Wiki.
 
+As a primer, every stat string will start with the `SWEP.` prefix, indicating that this is a weapon statistic. If you delve into making attachments or entities you will notice they use a similar prefix convention; `ATT.` and `ENT.` respectively.
+For the sake of simplicity, this prefix is ommitted from stat labels when they are described in abstract.
+
 # Boilerplate
 
 ```lua
