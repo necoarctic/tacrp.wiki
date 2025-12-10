@@ -1,4 +1,4 @@
-This documents all the fields in a TacRP weapon's Lua file, what their purpose is, and what values should be used. The overview uses the AK-47 (`tacrp_ak47.lua`) as an example file. When making a new gun, you should copy the Lua file from the most similar existing gun and change its values.
+This documents all the fields in a TacRP weapon's Lua file, what their purpose is, and what values should be used. The overview uses the AK-47 (`tacrp_ex_ak47.lua`) as an example file. When making a new gun, you should copy the Lua file from the most similar existing gun and change its values.
 
 While no high-level programming knowledge should be required, for expediency’s sake, this document assumes some foreknowledge of how Lua is formatted and terms related to the Source Engine. If you don’t recognize a term or don’t understand Lua formatting, you can reference the Valve Developer Community website or the Garry’s Mod Wiki.
 
