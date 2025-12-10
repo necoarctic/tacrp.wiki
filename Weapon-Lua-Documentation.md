@@ -6,14 +6,9 @@ While no high-level programming knowledge should be required, for expediency’s
 
 # General
 
-- When defining fields for assets like the viewmodel or sounds, be aware of the path format. Model fields require that the path start with `models/` but sound fields do not require that the path start with `sound/`.
-
-- Every stat string will start with the `SWEP.` prefix, indicating that this is a weapon statistic. If you delve into making attachments or entities you will notice they use a similar prefix convention; `ATT.` and `ENT.` respectively.
-For the sake of simplicity, this prefix is ommitted from stat labels when discussing them in this article.
-
 - Stat fields are always case-sensitive unless otherwise noted. If something doesn't seem to be working, check your capitalization.
 
-- All values relating to distance are measured in Hammer Units (hU), Source's internal measurement system. Speed stats (relating to player movement speed) are measured in Hammer Units per Second (hU/s). For reference, one Hammer Unit equals about one inch, or 2.54 centimeters.
+- All values relating to distance are measured in Hammer Units (hU), Source's internal measurement system, regardless of what unit is being used to measure distance in-game. Most maps are built with a scale of 1:16, where one Hammer Unit equals about 0.75 inches, or 1.9 centimeters.
 
 - Any stat suffixed with `_mult` are multipliers, meaning they take a base stat and modify it by multiplying it by their value. The written decimal value can be thought of as a percentage; `1` = 100%, `0.75` = 75%, etc.
 
