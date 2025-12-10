@@ -10,7 +10,7 @@ While no high-level programming knowledge should be required, for expediency’s
 
 - All values relating to distance are measured in Hammer Units (hU), Source's internal measurement system, regardless of what unit is being used to measure distance in-game. Most maps are built with a scale of 1:16, where one Hammer Unit equals about 0.75 inches, or 1.9 centimeters.
 
-- Any stat suffixed with `_mult` are multipliers, meaning they take a base stat and modify it by multiplying it by their value. The written decimal value can be thought of as a percentage; `1` = 100%, `0.75` = 75%, etc.
+- Any stat suffixed with `_mult` are multipliers, meaning they take a base stat and modify it by multiplying it by their value. The written decimal value can be thought of as a percentage; `1` = 100%, `0.75` = 75%, etc. 
 
 # Boilerplate
 
