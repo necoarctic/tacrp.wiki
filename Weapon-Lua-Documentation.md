@@ -12,9 +12,6 @@ While no high-level programming knowledge should be required, for expediency’s
 
 - Any stat suffixed with `_mult` are multipliers, meaning they take a base stat and modify it by multiplying it by their value. The written decimal value can be thought of as a percentage; `1` = 100%, `0.75` = 75%, etc.
 
-- Stats that contain `Pos` (position) or `Ang` (angle) suffixes define the on-screen position of the viewmodel during various actions, denoted as offsets from the viewmodel's origin. The origin is the natural position of the model, given its animations.
-Positions use vectors ( `Vector(x, y, z)` ) and angle stats, naturally, use angles ( `Angle(x, y, z)` ). Vectors are measured in hU and angles in degrees of rotation.
-
 # Boilerplate
 
 ```lua
