@@ -1,11 +1,24 @@
-This documents all the fields in a TacRP weapon's Lua file, what their purpose is, and what values should be used. The overview uses the AK-47 (`tacrp_ex_ak47.lua`) as an example file. When making a new gun, you should copy the Lua file from the most similar existing gun and change its values.
+# Overview
+
+This article lists all the fields in a TacRP weapon's Lua file, what their purpose is, and what values should be used. The overview uses the AK-47 (`tacrp_ex_ak47.lua`) as an example file. When making a new gun, you should copy the Lua file from the most similar existing gun and change its values.
 
 While no high-level programming knowledge should be required, for expediency’s sake, this document assumes some foreknowledge of how Lua is formatted and terms related to the Source Engine. If you don’t recognize a term or don’t understand Lua formatting, you can reference the Valve Developer Community website or the Garry’s Mod Wiki.
 
-As a primer, every stat string will start with the `SWEP.` prefix, indicating that this is a weapon statistic. If you delve into making attachments or entities you will notice they use a similar prefix convention; `ATT.` and `ENT.` respectively.
-For the sake of simplicity, this prefix is ommitted from stat labels when they are described in abstract.
+# General
 
-Text that is proceeded by two hyphens (`--`) or two forward slashes (`//`) are comments, a way to notate what a piece of code or a statistic is/does in plain English.
+- When defining fields for assets like the viewmodel or sounds, be aware of the path format. Model fields require that the path start with `models/` but sound fields do not require that the path start with `sound/`.
+
+- Every stat string will start with the `SWEP.` prefix, indicating that this is a weapon statistic. If you delve into making attachments or entities you will notice they use a similar prefix convention; `ATT.` and `ENT.` respectively.
+For the sake of simplicity, this prefix is ommitted from stat labels when discussing them in this article.
+
+- Stat fields are always case-sensitive unless otherwise noted. If something doesn't seem to be working, check your capitalization.
+
+- All values relating to distance are measured in Hammer Units (hU), Source's internal measurement system. Speed stats (relating to player movement speed) are measured in Hammer Units per Second (hU/s). For reference, one Hammer Unit equals about one inch, or 2.54 centimeters.
+
+- Any stat suffixed with `_mult` are multipliers, meaning they take a base stat and modify it by multiplying it by their value. The written decimal value can be thought of as a percentage; `1` = 100%, `0.75` = 75%, etc.
+
+- Stats that contain `Pos` (position) or `Ang` (angle) suffixes define the on-screen position of the viewmodel during various actions, denoted as offsets from the viewmodel's origin. The origin is the natural position of the model, given its animations.
+Positions use vectors ( `Vector(x, y, z)` ) and angle stats, naturally, use angles ( `Angle(x, y, z)` ). Vectors are measured in hU and angles in degrees of rotation.
 
 # Boilerplate
 
@@ -40,16 +53,16 @@ SWEP.SubCatType = "4Assault Rifle"
 
 > Tangent on weapon naming conventions:
 > - The name should fit in the spawnmenu icon (approximately 18 characters).
-> - Include the manufacturer whenever possible, except for Soviet firearms with too many manufacturers to list.
+> - Include the manufacturer whenever possible. Can omit for weapons that had many manufacturers, like Soviet or WW2 weaponry.
 > - If the weapon's name is only by model, include the word "Model". (e.g. SW Model 500 instead of SW 500).
 > - Omit ampersands (&) on manufacturers like H&K or S&W (e.g. HK MP5A3 instead of H&K MP5A3).
 > - Omit double quotes, except for nicknames on Exotic weapons (e.g. PP-9 Klin instead of PP-9 "Klin")
 
 `AbbrevName` is a shortened name of the weapon. This is used in TTT and other places where a full name would not fit.
 
-`Category` determines the spawnmenu category the weapon goes to. By convention, this should be `Tactical RP` for regular guns, `Tactical RP (Extra)` for melees, grenades, special weapons and launchers, and `Tactical RP (Bonus)` for exotic weapons / stuff that doesn't fit in the main category.
+`Category` determines the spawnmenu category the weapon goes to. By convention, this should be `Tactical RP` for regular guns, `Tactical RP (Extra)` for melees, grenades, special weapons and launchers, and `Tactical RP (Bonus)` for exotic weapons or anything that wouldn't fit elsewhere.
 
-`SubCatTier` determines the weapon's "tier", visible to players when using "Tiered" balance mode. This value has no tangible effect but should correlate to the performance of the weapons. The value should be exactly one of the following, including the preceding number:
+`SubCatTier` determines the weapon's "tier", visible to players when using "Tiered" balance mode. This value has no tangible effect but should correlate to the performance of the weapons. Valid tiers are:
 - 0Exotic
 - 1Elite
 - 2Operator
@@ -57,7 +70,7 @@ SWEP.SubCatType = "4Assault Rifle"
 - 4Consumer
 - 5Value
 
-`SubCatType` determines the weapon's sub-category in the spawnmenu. The value should be exactly one of the following, including the preceding number:
+`SubCatType` determines the weapon's sub-category in the spawnmenu. Valid subcategories are:
 - 1Pistol
 - 2Magnum Pistol
 - 3Machine Pistol
@@ -78,7 +91,7 @@ SWEP.SubCatType = "4Assault Rifle"
 - 7Special Weapon
 - 9Special
 
-> The preceding number is used for sorting in the spawnmenu.
+> These values must be entered as they are seen here, verbatim. The preceding number is used for menu sorting and will not be visible ingame. (e.g.: "4Assault Rifle" will be rendered as just "Assault Rifle.")
 >
 > You do not need to change the strings in the Lua files to translate them. Use the localization system instead, which translates these strings in game.
 
@@ -96,18 +109,26 @@ SWEP.Faction = TacRP.FACTION_MILITIA
 SWEP.Credits = "Assets: Tactical Intervention"
 ```
 
-`Description` is shown in the spawnmenu tooltip and customization menu. Keep it to 4 lines in the customization box, or 3 if you also include a quote.
+`Description` is shown in the spawnmenu tooltip and customization menu. Try and keep it succint so it fits within its box and doesnt overlap with the weapon's quote, should it have one. The box has 4 lines and line is roughly 64 characters long, though this can vary depending on how text wraps around. A general rule of thumb is to use at most 3 lines if the weapon has a description quote.
 
-`Description_Quote` is an optional quote on the bottom of the description box, shown in italics. The text will shrink a bit, giving this a longer length limit than the description, but it will still overlap if too long.
+`Description_Quote` is an optional quote on the bottom of the description box, shown in italics. The text will shrink a bit, giving this a longer line length than the description, but it will still overlap if too long.
 
-> By convention, quotes come from action movies and video games that prominently feature the gun, or some famous phrase associated with it.
+> By convention, quotes come from movies, TV, video games or any media that prominently features the weapon. In lieu of this, a phrase that is heavily associated with the gun or some witty quip about it will do.
 
-`Trivia_Caliber`, `Trivia_Manufacturer`, and `Trivia_Year` are self-explanatory and purely for flavor.
+`Trivia_Caliber`, `Trivia_Manufacturer`, and `Trivia_Year` are all flavor text that appear in the "Trivia" tab.
 
-`Faction` is flavor and should be set to one of the following values exactly (no double quotes):
+> By convention, calibers should be listed by their most common designations (e.g.: "9x19mm" as opposed to "9mm Luger") and omit certain terms from said designations (e.g.: "5.56x45mm" instead of "5.56x45mm NATO").
+>
+> If a weapon has multiple manufacturers, pick the one that is most recognizable and use it's most up-to-date name. e.g.: "Kalashnikov Concern" for AK rifles.
+>
+> For year, use the earliest production date of the weapon as a whole, even if the specific model depicted in game is from a later date (e.g.: A modern M1911 would still have it's year listed as 1911). This convention is sometimes ignored if the particular model is a significant enough deviation from the original weapon.
+
+`Faction` is flavor text and should be set to one of the following values exactly (no double quotes):
 - `TacRP.FACTION_COALITION`: Coalition, or CS Counter-Terrorists
 - `TacRP.FACTION_MILITIA`: Militia, or CS Terrorists
 - `TacRP.FACTION_NEUTRAL`: Non-aligned 
+
+> This label can be very arbitrary.
 
 `Credits` is used to give credits to the source of the assets used for the weapon.
 
@@ -125,11 +146,11 @@ SWEP.SlotAlt = 3
 
 `ViewModel` and `WorldModel` are the models used in first person and third person respectively.
 
-`Slot` determines which slot the weapon occupies in the inventory, starting from 0 (so `Slot = 0` puts it in the same slot as the Physics Gun).
+`Slot` determines which slot the weapon occupies in the inventory, starting from 0 (`Slot = 0` puts it in the same slot as the Physics Gun).
 
 > By convention, Melees = 0, Secondaries = 1 (goes on your thigh), and Primaries = 2 (goes on your back). This is intended to work with slot limits, so someone carrying an RPG-7 cannot also carry a primary weapon.
 
-`SlotAlt` is the slot when HL2-styled slots are enabled.
+`SlotAlt` determines the slot used when HL2-style slots are enabled.
 
 > For SlotAlt conventions, SMGs/Assault Rifles = 2, Shotguns/Snipers = 3, Launchers = 4.
 
@@ -168,7 +189,8 @@ SWEP.BalanceStats = {
 SWEP.TTTReplace = TacRP.TTTReplacePreset.AssaultRifle
 ```
 
-Weapons' stats in the Lua file correlate to their Tiered stats. When a different balance mode is enabled (Untiered or TTT), stats from this table will override the ones in the Lua file. You should use the same fields in here.
+Weapons' stats in the Lua file correlate to their Tiered stats. When a different balance mode is enabled (Untiered or TTT), stats from this table will override the ones in the Lua file.
+> Stat fields must be written in this table *exactly* as they are written in the main body, with the caveat that the `SWEP.` prefix be removed.
 
 >Tangent on balance considerations:
 >
@@ -223,8 +245,6 @@ SWEP.BodyDamageMultipliers = {
 
 SWEP.MuzzleVelocity = 25000
 ```
-
->All values relating to distance are measured in Hammer Units (hU), Source's internal measurement system. For reference, one Hammer Unit equals about one inch, or 2.54 centimeters.
 
 `Damage_Max` and `Damage_Min` are the maximum and minimum base damage, respectively.
 >This is the damage dealt *before* hitgroup multipliers and the armor penetration value are applied.
@@ -354,11 +374,6 @@ SWEP.ScopedSway = 0.175
 
 SWEP.FreeAimMaxAngle = 4.5
 ```
-
->All speed stats are multipliers applied on top of the player's base speed. e.g.: A value of `0.92` means the player can move at 92% their base speed with the weapon deployed.
->
->Garry's Mod's default movespeed values are (in hU/s) `200` for running, `100` for walking and `400` for sprinting.
->
 >All multipliers are additive and stack on top of each other unless otherwise noted.
 
 `MoveSpeedMult` determines the speed penalty when the weapon is deployed. 
@@ -412,9 +427,6 @@ SWEP.HolsterSlot = TacRP.HOLSTER_SLOT_BACK
 SWEP.HolsterPos = Vector(5, -2, -6)
 SWEP.HolsterAng = Angle(0, 0, 0)
 ```
->Stats that contain `Pos` (position) or `Ang` (angle) define the on-screen position of the viewmodel during various actions, denoted as offsets from the viewmodel's origin.
->
->Position use vectors ( `Vector(x, y, z)` ) and angle stats, expectedly, use angles ( `Angle(x, y, z)` ). Vectors are measured in hU and angles in degrees of rotation.
 
 `HoldType` determines the holdtype, or pose, used by playermodels in third person when holding this weapon.
 
